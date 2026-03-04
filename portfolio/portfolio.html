@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MausamFx · video portfolio</title>
+  <!-- Tailwind + Font Awesome for official brand icons -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; width: 100%; scroll-behavior: smooth; }
+    body {
+      background: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .app-wrapper { width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* glass header */
+    .glass-header {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+      box-shadow: 0 8px 28px -6px rgba(0, 100, 60, 0.12);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .logo {
+      font-weight: 800;
+      font-size: 1.9rem;
+      letter-spacing: -0.03em;
+      background: linear-gradient(145deg, #0f7b5c, #10b981);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .logo i { font-style: normal; color: #0b5e47; font-size: 2rem; }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      padding: 0.6rem 1.4rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #1e293b;
+      transition: 0.2s ease;
+      cursor: pointer;
+    }
+    .nav-btn:hover { color: #0b5e47; background: #ecfdf5; }
+    .nav-btn.active {
+      background: #10b981;
+      color: white;
+      box-shadow: 0 8px 18px -6px rgba(16,185,129,0.5);
+    }
+    .section { display: none; animation: fadeUp 0.45s cubic-bezier(0.2, 0.9, 0.1, 1) forwards; }
+    .section.active { display: block; }
+    @keyframes fadeUp {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* hero */
+    .hero-card {
+      background: white;
+      border-radius: 2.5rem;
+      box-shadow: 0 25px 50px -15px rgba(16,185,129,0.25);
+      padding: 3.5rem 2rem;
+      border: 1px solid rgba(16,185,129,0.15);
+    }
+
+    /* project cards with video */
+    .project-card-modern {
+      background: white;
+      border-radius: 2rem;
+      overflow: hidden;
+      border: 1px solid #e2f0e9;
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 22px -10px rgba(0,0,0,0.05);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .project-card-modern:hover {
+      transform: scale(1.02) translateY(-8px);
+      border-color: #10b981;
+      box-shadow: 0 30px 40px -18px #10b98199;
+    }
+    
+    /* Video container styles */
+    .project-video-container {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      overflow: hidden;
+      background: #000;
+      cursor: pointer;
+    }
+    
+    .project-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+    
+    .project-card-modern:hover .project-video {
+      transform: scale(1.05);
+    }
+    
+    .video-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .project-video-container:hover .video-overlay {
+      opacity: 1;
+    }
+    
+    .play-button {
+      width: 50px;
+      height: 50px;
+      background: rgba(16, 185, 129, 0.9);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.5rem;
+      transform: scale(0.9);
+      transition: transform 0.2s ease;
+    }
+    
+    .project-video-container:hover .play-button {
+      transform: scale(1);
+    }
+    
+    .video-duration {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      z-index: 2;
+    }
+
+    /* skill icons with brand colors */
+    .skill-icon-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: flex-start;
+      align-items: center;
+      margin-top: 1.5rem;
+    }
+    .skill-icon-item {
+      padding: 0.7rem 1.4rem;
+      border-radius: 60px;
+      font-weight: 600;
+      font-size: 1rem;
+      border: 1.5px solid transparent;
+      transition: 0.2s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    /* brand-specific colors */
+    .skill-filmora { background: #00a6ff20; color: #0066b3; border-color: #00a6ff40; }
+    .skill-filmora i { color: #0066b3; }
+    .skill-filmora:hover { background: #0066b3; color: white; }
+    .skill-filmora:hover i { color: white; }
+
+    .skill-capcut { background: #ff4d4d20; color: #cc0000; border-color: #ff4d4d40; }
+    .skill-capcut i { color: #cc0000; }
+    .skill-capcut:hover { background: #cc0000; color: white; }
+    .skill-capcut:hover i { color: white; }
+
+    .skill-canva { background: #8b5cf620; color: #5b3e9e; border-color: #8b5cf640; }
+    .skill-canva i { color: #5b3e9e; }
+    .skill-canva:hover { background: #5b3e9e; color: white; }
+    .skill-canva:hover i { color: white; }
+
+    .skill-alight { background: #f9731620; color: #c2410c; border-color: #f9731640; }
+    .skill-alight i { color: #c2410c; }
+    .skill-alight:hover { background: #c2410c; color: white; }
+    .skill-alight:hover i { color: white; }
+
+    .skill-audition { background: #d946ef20; color: #a21caf; border-color: #d946ef40; }
+    .skill-audition i { color: #a21caf; }
+    .skill-audition:hover { background: #a21caf; color: white; }
+    .skill-audition:hover i { color: white; }
+
+    .skill-aftereffects { background: #10b98120; color: #047857; border-color: #10b98140; }
+    .skill-aftereffects i { color: #047857; }
+    .skill-aftereffects:hover { background: #047857; color: white; }
+    .skill-aftereffects:hover i { color: white; }
+
+    /* contact */
+    .contact-glass {
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(16,185,129,0.3);
+      border-radius: 2.5rem;
+      padding: 2.5rem;
+    }
+    .cta-glow {
+      background: linear-gradient(120deg, #10b981, #047857);
+      color: white;
+      padding: 0.9rem 2.8rem;
+      border-radius: 60px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px -10px #10b981;
+      transition: 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+    .cta-glow:hover {
+      box-shadow: 0 20px 35px -8px #0b5e47;
+      transform: scale(1.03);
+    }
+
+    footer {
+      background: #132b21;
+      color: #b2d9c9;
+      border-top: 1px solid #2b5e4a;
+    }
+    .green-accent { color: #6fe9c0; font-weight: 500; }
+
+    /* contact items with official icons */
+    .contact-item-modern {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      padding: 0.8rem 1rem;
+      border-radius: 60px;
+      background: #f3fdf8;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .contact-item-modern:hover { background: #e0f7ec; }
+    .contact-item-modern a {
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .contact-item-modern a:hover {
+      color: #047857 !important;
+      text-decoration: underline;
+    }
+    .contact-icon-md {
+      width: 50px; height: 50px;
+      background: white;
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      box-shadow: 0 6px 12px #d5f0e3;
+    }
+
+    /* photo styles */
+    .profile-photo-frame {
+      border-radius: 2rem;
+      background: linear-gradient(135deg, #ecfdf5, #ffffff);
+      padding: 8px;
+      box-shadow: 0 20px 35px -10px #10b98180;
+      border: 2px solid white;
+      transition: 0.3s;
+    }
+    .profile-photo-frame:hover {
+      transform: scale(1.02);
+      box-shadow: 0 25px 40px -8px #10b981;
+    }
+    .profile-photo {
+      width: 100%;
+      height: auto;
+      border-radius: 1.5rem;
+      display: block;
+      background: #d1fae5;
+      object-fit: cover;
+      aspect-ratio: 1/1.1;
+    }
+
+    /* Modal for video playback */
+    .video-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.95);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .video-modal.active {
+      display: flex;
+    }
+    
+    .modal-content {
+      width: 90%;
+      max-width: 1000px;
+      position: relative;
+    }
+    
+    .modal-video {
+      width: 100%;
+      height: auto;
+      max-height: 80vh;
+      border-radius: 1rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+    
+    .close-modal {
+      position: absolute;
+      top: -40px;
+      right: 0;
+      color: white;
+      font-size: 2rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+    }
+    
+    .close-modal:hover {
+      color: #10b981;
+      background: rgba(255,255,255,0.2);
+    }
+
+    @media (max-width: 640px) {
+      .hero-card { padding: 2rem 1rem; }
+      .nav-btn { padding: 0.4rem 1rem; font-size: 0.85rem; }
+      .skill-icon-item { white-space: normal; word-break: keep-all; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-wrapper">
+
+  <header class="glass-header">
+    <nav class="max-w-6xl mx-auto flex items-center justify-between px-6 py-3">
+      <div class="logo">
+        <i>⏵⏵</i> MausamFx
+      </div>
+      <ul class="flex gap-1 sm:gap-3 items-center">
+        <li><button class="nav-btn active" data-section="home">Home</button></li>
+        <li><button class="nav-btn" data-section="about">Profile</button></li>
+        <li><button class="nav-btn" data-section="projects">Edits</button></li>
+        <li><button class="nav-btn" data-section="contact">Connect</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+
+    <!-- HOME -->
+    <section id="home" class="section active">
+      <div class="hero-card text-center max-w-4xl mx-auto">
+        <span class="inline-block px-4 py-1.5 bg-emerald-50 text-emerald-700 rounded-full text-sm font-semibold tracking-wide mb-5">✧ storyteller · editor · colorist ✧</span>
+        <h1 id="hero-name" class="text-5xl md:text-6xl font-extrabold text-gray-800 leading-tight">
+          Mausam Sunuwar
+        </h1>
+        <p id="hero-tagline" class="text-xl md:text-2xl text-emerald-700/80 mt-4 font-medium max-w-2xl mx-auto">
+          Professional Video Editor & Content Creator
+        </p>
+        <div class="mt-10 flex flex-wrap gap-4 justify-center">
+          <button class="cta-glow" onclick="showSection('projects')">🎬 watch reel</button>
+          <button class="cta-glow bg-white text-emerald-700 border-2 border-emerald-300 shadow-none hover:bg-emerald-50" onclick="showSection('contact')">Let's talk</button>
+        </div>
+        <div class="flex justify-center gap-8 mt-12 text-emerald-800">
+          <div class="text-center"><span class="font-bold text-2xl">50+</span> <span class="block text-sm">projects</span></div>
+          <div class="text-center"><span class="font-bold text-2xl">8</span> <span class="block text-sm">awards</span></div>
+          <div class="text-center"><span class="font-bold text-2xl">∞</span> <span class="block text-sm">passion</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT section – with official brand icons & download links -->
+    <section id="about" class="section">
+      <div class="bg-white/70 backdrop-blur-sm rounded-3xl p-6 md:p-10 shadow-xl border border-emerald-100">
+        <h2 class="text-4xl md:text-5xl font-black text-emerald-700 mb-6 tracking-tight">About me</h2>
+        
+        <!-- 3-column grid -->
+        <div class="grid md:grid-cols-3 gap-8 items-start">
+          
+          <!-- left: photo column -->
+          <div class="md:col-span-1">
+            <div class="profile-photo-frame">
+              <img 
+                class="profile-photo" 
+                src="image/a5.jpg" 
+                alt="Mausam Sunuwar - Video Editor"
+                onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'440\' viewBox=\'0 0 400 440\'%3E%3Crect width=\'400\' height=\'440\' fill=\'%23d1fae5\'/%3E%3Ctext x=\'200\' y=\'240\' font-size=\'48\' text-anchor=\'middle\' fill=\'%230b5e47\' font-family=\'Arial\'%3E📸%3C/text%3E%3Ctext x=\'200\' y=\'300\' font-size=\'20\' text-anchor=\'middle\' fill=\'%230b5e47\'%3EMausam%3C/text%3E%3C/svg%3E';"
+              >
+            </div>
+            <p class="text-center mt-3 text-emerald-600 font-medium text-sm">Mausam Sunuwar · editor</p>
+          </div>
+
+          <!-- middle column: about text + BRAND ICON ROW with LINKS -->
+          <div class="md:col-span-1 space-y-4 text-gray-700 text-lg leading-relaxed">
+            <p id="about-description" class="font-light">I'm a passionate video editor with 2+ years of experience creating compelling visual stories. From short-form social media content to full-length documentaries, I bring creativity and technical expertise to every project.</p>
+            <p class="font-light">I specialize in motion graphics using industry-leading tools — each with its own unique style and power.</p>
+            
+            <!-- HORIZONTAL ICON ROW with OFFICIAL NAMES & DOWNLOAD LINKS -->
+            <div class="skill-icon-row">
+              <a href="https://filmora.wondershare.com/" target="_blank" class="skill-icon-item skill-filmora" title="Download Filmora">
+                <i class="fas fa-film"></i> Filmora
+              </a>
+              <a href="https://www.capcut.com/" target="_blank" class="skill-icon-item skill-capcut" title="Download CapCut">
+                <i class="fas fa-cut"></i> CapCut
+              </a>
+              <a href="https://www.canva.com/" target="_blank" class="skill-icon-item skill-canva" title="Open Canva">
+                <i class="fab fa-canva"></i> Canva
+              </a>
+              <a href="https://alightcreative.com/" target="_blank" class="skill-icon-item skill-alight" title="Download Alight Motion">
+                <i class="fas fa-bolt"></i> Alight Motion
+              </a>
+              <a href="https://www.adobe.com/products/audition.html" target="_blank" class="skill-icon-item skill-audition" title="Download Adobe Audition">
+                <i class="fas fa-headphones"></i> Adobe Audition
+              </a>
+              <a href="https://www.adobe.com/products/aftereffects.html" target="_blank" class="skill-icon-item skill-aftereffects" title="Download After Effects">
+                <i class="fas fa-magic"></i> After Effects
+              </a>
+            </div>
+            <p class="text-xs text-gray-400 mt-2">⬆️ Click any tool to visit official download page ⬆️</p>
+          </div>
+
+          <!-- right column: fun fact card -->
+          <div class="bg-gradient-to-br from-emerald-50 to-white p-6 rounded-3xl border border-emerald-200 shadow-sm">
+            <span class="text-5xl mb-3 block">🎥</span>
+            <h3 class="font-bold text-xl text-emerald-800">philosophy</h3>
+            <p class="text-emerald-700 text-sm mt-2">“Every cut breathes emotion. I don’t just edit — I sculpt time.”</p>
+            <hr class="my-4 border-emerald-200">
+            <div class="space-y-2 text-sm">
+              <div class="flex justify-between"><span>edits finished</span> <span class="font-mono font-bold">340+</span></div>
+              <div class="flex justify-between"><span>cups of tea</span> <span class="font-mono font-bold">∞</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS section with REAL VIDEOS from your folder -->
+    <section id="projects" class="section">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr">
+        
+        <!-- card 1 - Brand Commercial -->
+        <div class="project-card-modern">
+          <div class="project-video-container" onclick="playVideo('videos/brand-commercial.mp4')">
+            <video class="project-video" preload="metadata" loop muted playsinline>
+              <source src="videos/brand-commercial.mp4" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+            <div class="video-overlay">
+              <div class="play-button">
+                <i class="fas fa-play"></i>
+              </div>
+            </div>
+            <span class="video-duration">0:30</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <h3 class="text-xl font-bold text-emerald-700">Brand Commercial</h3>
+            <p class="text-gray-600 text-sm mt-1 flex-1">30s product launch with dynamic transitions & kinetic typography.</p>
+            <div class="mt-3 flex flex-wrap gap-1">
+              <span class="bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full text-xs font-medium">Premiere Pro</span>
+              <span class="bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full text-xs font-medium">Motion Graphics</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- card 2 - Documentary -->
+        <div class="project-card-modern">
+          <div class="project-video-container" onclick="playVideo('videos/documentary.mp4')">
+            <video class="project-video" preload="metadata" loop muted playsinline>
+              <source src="videos/documentary.mp4" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+            <div class="video-overlay">
+              <div class="play-button">
+                <i class="fas fa-play"></i>
+              </div>
+            </div>
+            <span class="video-duration">4:15</span>
+          </div>
+          <div class="p-5">
+            <h3 class="text-xl font-bold text-emerald-700">Docu · "Reverb"</h3>
+            <p class="text-gray-600 text-sm mt-1">Award-winning short doc with cinematic color grading.</p>
+            <div class="mt-3 flex flex-wrap gap-1">
+              <span class="bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full text-xs font-medium">DaVinci Resolve</span>
+              <span class="bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full text-xs font-medium">Color</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- card 3 - Music video -->
+        <div class="project-card-modern">
+          <div class="project-video-container" onclick="playVideo('videos/music-video.mp4')">
+            <video class="project-video" preload="metadata" loop muted playsinline>
+              <source src="videos/music-video.mp4" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+            <div class="video-overlay">
+              <div class="play-button">
+                <i class="fas fa-play"></i>
+              </div>
+            </div>
+            <span class="video-duration">3:45</span>
+          </div>
+          <div class="p-5">
+            <h3 class="text-xl font-bold text-emerald-700">Music video "AURORA"</h3>
+            <p class="text-gray-600 text-sm mt-1">indie artist, VFX & creative grading, 200k+ views.</p>
+            <div class="mt-3 flex flex-wrap gap-1">
+              <span class="bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full text-xs font-medium">Creative dir.</span>
+              <span class="bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full text-xs font-medium">VFX</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- card 4 - YouTube series (using music video) -->
+        <div class="project-card-modern">
+          <div class="project-video-container" onclick="playVideo('videos/music-video.mp4')">
+            <video class="project-video" preload="metadata" loop muted playsinline>
+              <source src="videos/music-video.mp4" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+            <div class="video-overlay">
+              <div class="play-button">
+                <i class="fas fa-play"></i>
+              </div>
+            </div>
+            <span class="video-duration">12 eps</span>
+          </div>
+          <div class="p-5">
+            <h3 class="text-xl font-bold text-emerald-700">YouTube series</h3>
+            <p class="text-gray-600 text-sm mt-1">12 episodes, motion titles, lower thirds & sound design.</p>
+            <div class="mt-3 flex flex-wrap gap-1">
+              <span class="bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full text-xs font-medium">After Effects</span>
+              <span class="bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full text-xs font-medium">Social Cut</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- card 5 - Corporate summit (using brand-commercial) -->
+        <div class="project-card-modern">
+          <div class="project-video-container" onclick="playVideo('videos/brand-commercial.mp4')">
+            <video class="project-video" preload="metadata" loop muted playsinline>
+              <source src="videos/brand-commercial.mp4" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+            <div class="video-overlay">
+              <div class="play-button">
+                <i class="fas fa-play"></i>
+              </div>
+            </div>
+            <span class="video-duration">2:30</span>
+          </div>
+          <div class="p-5">
+            <h3 class="text-xl font-bold text-emerald-700">Corporate summit</h3>
+            <p class="text-gray-600 text-sm mt-1">multi‑cam edit, motion graphics for live keynotes.</p>
+            <div class="mt-3 flex flex-wrap gap-1">
+              <span class="bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full text-xs font-medium">multi‑cam</span>
+              <span class="bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full text-xs font-medium">Premiere</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- card 6 - Wedding highlights (using documentary) -->
+        <div class="project-card-modern">
+          <div class="project-video-container" onclick="playVideo('videos/documentary.mp4')">
+            <video class="project-video" preload="metadata" loop muted playsinline>
+              <source src="videos/documentary.mp4" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+            <div class="video-overlay">
+              <div class="play-button">
+                <i class="fas fa-play"></i>
+              </div>
+            </div>
+            <span class="video-duration">5:20</span>
+          </div>
+          <div class="p-5">
+            <h3 class="text-xl font-bold text-emerald-700">Wedding highlights</h3>
+            <p class="text-gray-600 text-sm mt-1">cinematic storytelling, color grading, licensed music.</p>
+            <div class="mt-3 flex flex-wrap gap-1">
+              <span class="bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full text-xs font-medium">story edit</span>
+              <span class="bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full text-xs font-medium">color</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- showreel CTA -->
+      <div class="text-center mt-12">
+        <button class="cta-glow inline-flex items-center gap-2" onclick="playVideo('videos/brand-commercial.mp4')">
+          <i class="fas fa-play"></i> watch full showreel
+        </button>
+      </div>
+    </section>
+
+    <!-- CONTACT section with official brand icons and untouched links -->
+    <section id="contact" class="section">
+      <div class="contact-glass max-w-3xl mx-auto">
+        <h2 class="text-4xl md:text-5xl font-black text-emerald-700 mb-8 text-center">Let's create</h2>
+        <div class="grid sm:grid-cols-2 gap-4">
+          
+          <!-- EMAIL - Gmail icon & original compose link -->
+          <div class="contact-item-modern">
+            <span class="contact-icon-md"><i class="fas fa-envelope" style="color: #10b981;"></i></span>
+            <div>
+              <p class="text-xs text-gray-500 uppercase">email</p>
+              <a href="https://mail.google.com/mail/?view=cm&fs=1&to=mausamshort@gmail.com&su=Project%20Inquiry&body=Hi%20Mausam%2C%0A%0AI%27m%20interested%20in%20working%20with%20you."
+                 target="_blank" id="contact-email" class="font-semibold text-emerald-700 hover:underline">
+                mausamshort@gmail.com
+              </a>
+            </div>
+          </div>
+          
+          <!-- WHATSAPP - official whatsapp icon & original link -->
+          <div class="contact-item-modern">
+            <span class="contact-icon-md"><i class="fab fa-whatsapp" style="color: #25D366;"></i></span>
+            <div>
+              <p class="text-xs text-gray-500 uppercase">whatsapp</p>
+              <a href="https://wa.me/9779845695898?text=Hi%20Mausam%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20project." 
+                 id="contact-whatsapp" 
+                 target="_blank"
+                 class="font-semibold text-emerald-700 hover:underline">
+                +977 984-5695898
+              </a>
+            </div>
+          </div>
+          
+          <!-- TIKTOK - official tiktok icon (fa-tiktok) & untouched link -->
+          <div class="contact-item-modern">
+            <span class="contact-icon-md"><i class="fab fa-tiktok" style="color: #000000;"></i></span>
+            <div>
+              <p class="text-xs text-gray-500 uppercase">Tiktok</p>
+              <a href="https://www.tiktok.com/@mausamfx?_r=1&_t=ZS-94OuTqV3ulx" target="_blank" class="font-semibold text-emerald-700 hover:underline">@mausamfx</a>
+            </div>
+          </div>
+          
+          <!-- FACEBOOK - official facebook icon & untouched link -->
+          <div class="contact-item-modern">
+            <span class="contact-icon-md"><i class="fab fa-facebook-f" style="color: #1877F2;"></i></span>
+            <div>
+              <p class="text-xs text-gray-500 uppercase">Facebook</p>
+              <a href="https://www.facebook.com/mausam.mulicha.sunuwar" target="_blank" class="font-semibold text-emerald-700 hover:underline">/mausamedits</a>
+            </div>
+          </div>
+        </div>
+        
+        <!-- availability notice (exactly as before) -->
+        <div class="text-center mt-8 text-sm text-emerald-600 border-t border-emerald-200 pt-6">
+          📍 available for freelance · remote worldwide · reply within 24hrs
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-6 text-center text-sm">
+    <p>© 2025 <span class="green-accent">MausamFx · video portfolio</span> — emotion in every frame</p>
+  </footer>
+</div>
+
+<!-- Video Modal for playback -->
+<div id="videoModal" class="video-modal">
+  <div class="modal-content">
+    <button class="close-modal" onclick="closeVideoModal()">&times;</button>
+    <video id="modalVideo" class="modal-video" controls>
+      <source src="" type="video/mp4">
+    </video>
+  </div>
+</div>
+
+<!-- SDK & navigation (unchanged) -->
+<script>
+  const defaultConfig = {
+    your_name: "Mausam Sunuwar",
+    tagline: "Professional Video Editor & Content Creator",
+    about_text: "I'm a passionate video editor with 2+ years of experience creating compelling visual stories. From short-form social media content to full-length documentaries, I bring creativity and technical expertise to every project.",
+    email: "mausamshort@gmail.com",
+    phone: "+977 984-5695898"
+  };
+  let config = { ...defaultConfig };
+
+  const elementSdkHandler = {
+    defaultConfig,
+    onConfigChange: async (newConfig) => {
+      config = newConfig;
+      document.getElementById('hero-name').textContent = config.your_name || defaultConfig.your_name;
+      document.getElementById('hero-tagline').textContent = config.tagline || defaultConfig.tagline;
+      document.getElementById('about-description').textContent = config.about_text || defaultConfig.about_text;
+      
+      // Update email link
+      const emailLink = document.getElementById('contact-email');
+      if (emailLink) {
+        emailLink.href = `mailto:${config.email || defaultConfig.email}?subject=Project%20Inquiry&body=Hi%20Mausam%2C%0A%0AI%27m%20interested%20in%20working%20with%20you.%0A%0AProject%20Details%3A%0A-%20Type%3A%0A-%20Duration%3A%0A-%20Budget%3A%0A%0AThanks%21`;
+        emailLink.textContent = config.email || defaultConfig.email;
+      }
+      
+      // Update WhatsApp link
+      const whatsappLink = document.getElementById('contact-whatsapp');
+      if (whatsappLink) {
+        const phone = (config.phone || defaultConfig.phone).replace(/[^0-9]/g, '');
+        whatsappLink.href = `https://wa.me/${phone}?text=Hi%20Mausam%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20project.`;
+        whatsappLink.textContent = config.phone || defaultConfig.phone;
+      }
+    },
+    mapToCapabilities: () => ({ recolorables: [], borderables: [] }),
+    mapToEditPanelValues: (cfg) => new Map([
+      ["your_name", cfg.your_name || defaultConfig.your_name],
+      ["tagline", cfg.tagline || defaultConfig.tagline],
+      ["about_text", cfg.about_text || defaultConfig.about_text],
+      ["email", cfg.email || defaultConfig.email],
+      ["phone", cfg.phone || defaultConfig.phone]
+    ])
+  };
+
+  if (window.elementSdk) window.elementSdk.init(elementSdkHandler);
+
+  function showSection(sectionId) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(sectionId).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelector(`[data-section="${sectionId}"]`).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => showSection(e.target.dataset.section));
+  });
+
+  // Video playback functions
+  function playVideo(videoSrc) {
+    console.log('Playing video:', videoSrc);
+    const modal = document.getElementById('videoModal');
+    const modalVideo = document.getElementById('modalVideo');
+    
+    modalVideo.pause();
+    modalVideo.src = videoSrc;
+    modalVideo.load();
+    modal.classList.add('active');
+    
+    modalVideo.play().catch(error => {
+      console.log('Playback failed:', error);
+      alert('Video could not be played. Please check if the file exists at: ' + videoSrc);
+    });
+  }
+
+  function closeVideoModal() {
+    const modal = document.getElementById('videoModal');
+    const modalVideo = document.getElementById('modalVideo');
+    modalVideo.pause();
+    modalVideo.src = '';
+    modal.classList.remove('active');
+  }
+
+  // Close modal with escape key
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeVideoModal();
+    }
+  });
+
+  if (window.location.hash) {
+    const hashSection = window.location.hash.replace('#','');
+    if (['home','about','projects','contact'].includes(hashSection)) showSection(hashSection);
+  }
+</script>
+</body>
+</html>
